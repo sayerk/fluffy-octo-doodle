@@ -138,22 +138,67 @@ def enrich_df(df: pd.DataFrame) -> pd.DataFrame:
 # ─── Master dataset assembly ───────────────────────────────────────────────────
 
 CANONICAL_COLS = [
-    "year", "generic_name", "brand_name", "hcpcs_code", "source",
+    "year", "quarter_label", "generic_name", "brand_name", "hcpcs_code", "source",
     "disease_area", "drug_class", "molecule_type", "biosimilar_flag",
     "reference_product", "route", "billing_unit_mg",
     "total_spending_usd", "total_dosage_units", "total_claims",
     "total_beneficiaries", "avg_cost_per_dosage_unit",
 ]
 
+# Quarterly sources: tag rows as annual-equivalent or partial year
+QUARTERLY_SOURCES = {"quarterly_part_b", "quarterly_part_d"}
+
+# For 2025 Q1-Q2 (half-year), annualise by ×2 to make comparable
+PARTIAL_YEAR_SCALE = {
+    "Q1-Q2": 2.0,
+    "Q1":    4.0,
+    "Q1-Q3": 4/3,
+}
+
 
 def build_master(raw: dict) -> pd.DataFrame:
     """Build and return the master dataset from raw CMS sources."""
     dfs = []
 
-    for src_key, df in raw.items():
+    # Process annual sources first, then quarterly (which provide 2024–2025)
+    for src_key in ["part_b", "part_d", "medicaid",
+                    "quarterly_part_b", "quarterly_part_d"]:
+        if src_key not in raw:
+            continue
+        df = raw[src_key]
         print(f"\n--- Processing {src_key} ({len(df):,} rows) ---")
-        enriched = enrich_df(df)
-        dfs.append(enriched)
+
+        # For quarterly sources: deduplicate by keeping Q1-Q4 (full-year) rows
+        # and separately handle partial years (e.g. 2025 Q1-Q2)
+        if src_key in QUARTERLY_SOURCES and "quarter_label" in df.columns:
+            # Full-year rows (Q1-Q4) — treat as annual for that year
+            full_year = df[df["quarter_label"] == "Q1-Q4"].copy()
+            # Partial-year rows — annualise and flag
+            partial   = df[df["quarter_label"] != "Q1-Q4"].copy()
+
+            enriched_parts = []
+            if not full_year.empty:
+                enriched_parts.append(enrich_df(full_year))
+
+            if not partial.empty:
+                for ql, scale in PARTIAL_YEAR_SCALE.items():
+                    p = partial[partial["quarter_label"] == ql].copy()
+                    if p.empty:
+                        continue
+                    # Scale spend/claims/benes to annual run-rate equivalent
+                    # Note: quarterly datasets do NOT include dosage units
+                    for col in ["total_spending_usd", "total_claims", "total_beneficiaries"]:
+                        if col in p.columns:
+                            p[col] = pd.to_numeric(p[col], errors="coerce") * scale
+                    p["quarter_label"] = f"{ql} (annualised ×{scale:.0f})"
+                    enriched_parts.append(enrich_df(p))
+
+            if enriched_parts:
+                enriched = pd.concat(enriched_parts, ignore_index=True)
+                dfs.append(enriched)
+        else:
+            enriched = enrich_df(df)
+            dfs.append(enriched)
 
     if not dfs:
         return pd.DataFrame(columns=CANONICAL_COLS)
@@ -193,11 +238,13 @@ def build_master(raw: dict) -> pd.DataFrame:
     master["year"] = master["year"].astype("Int64")
     master["biosimilar_flag"] = master["biosimilar_flag"].fillna(False).astype(bool)
 
-    # Deduplicate: keep one row per (year, generic_name, source)
+    # Deduplicate: keep one row per (year, quarter_label, generic_name, source)
     # (There can be multiple brand entries for the same INN in the raw data)
     master = master.sort_values("total_spending_usd", ascending=False)
+    master["quarter_label"] = master["quarter_label"].fillna("annual")
     master = master.drop_duplicates(
-        subset=["year", "generic_name", "source", "hcpcs_code"], keep="first"
+        subset=["year", "quarter_label", "generic_name", "source", "hcpcs_code"],
+        keep="first",
     ).reset_index(drop=True)
 
     print(f"\nMaster dataset: {len(master):,} rows, years: "

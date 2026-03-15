@@ -3,10 +3,12 @@ CMS data fetcher for:
   - Medicare Part B Spending by Drug  (2019–2023, wide format via data-api v1)
   - Medicare Part D Spending by Drug  (2019–2023, wide format)
   - Medicaid Drug Spending            (2019–2023, wide format)
+  - Medicare Quarterly Part B         (2024 Q1-Q4, 2025 Q1-Q2, long format)
+  - Medicare Quarterly Part D         (2024 Q1-Q4, long format)
 
-All three datasets are available via the CMS data-api v1 and return wide-format
-records where year is encoded as a column suffix (e.g. Tot_Spndng_2023).
-The normalise functions melt to long format and apply a canonical schema.
+Annual datasets return wide-format JSON (years as column suffixes).
+Quarterly datasets return long-format JSON with a 'Year' field like "2024 (Q1-Q4)".
+Both are normalised to the same canonical long schema.
 """
 
 import os
@@ -22,9 +24,13 @@ RAW_DIR.mkdir(parents=True, exist_ok=True)
 
 # ─── Correct CMS data-api v1 dataset IDs (discovered March 2026) ──────────────
 CMS_DATASET_IDS = {
-    "part_b":   "76a714ad-3a2c-43ac-b76d-9dadf8f7d890",
-    "part_d":   "7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b",
-    "medicaid": "be64fce3-e835-4589-b46b-024198e524a6",
+    # Annual (wide format, 2019–2023)
+    "part_b":           "76a714ad-3a2c-43ac-b76d-9dadf8f7d890",
+    "part_d":           "7e0b4365-fd63-4a29-8f5e-e0ac9f66a81b",
+    "medicaid":         "be64fce3-e835-4589-b46b-024198e524a6",
+    # Quarterly (long format, 2024 Q1-Q4 and 2025 Q1-Q2)
+    "quarterly_part_b": "bf6a5b3b-31ee-4abb-b1ad-2607a1e7510a",
+    "quarterly_part_d": "4ff7c618-4e40-483a-b390-c8a58c94fa15",
 }
 
 CMS_API_BASE = "https://data.cms.gov/data-api/v1/dataset/{dataset_id}/data"
@@ -198,25 +204,126 @@ def normalise_medicaid(wide: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _parse_quarterly_year(year_str: str):
+    """
+    Parse CMS quarterly Year strings like '2024 (Q1-Q4)' or '2025 (Q1-Q2)'.
+    Returns (year_int, quarter_label) e.g. (2024, 'Q1-Q4').
+    For annual aggregates (Q1-Q4) returns the integer year only.
+    """
+    import re
+    m = re.match(r"(\d{4})\s*\(([^)]+)\)", str(year_str))
+    if m:
+        yr  = int(m.group(1))
+        qtrs = m.group(2)
+        # If covers a full year (Q1-Q4), treat as annual
+        return yr, qtrs
+    try:
+        return int(year_str), None
+    except ValueError:
+        return None, None
+
+
+def normalise_quarterly_part_b(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalise long-format quarterly Part B data to canonical schema."""
+    df = df.copy()
+    df.columns = [c.strip() for c in df.columns]
+
+    df = df.rename(columns={
+        "HCPCS_Cd":         "hcpcs_code",
+        "HCPCS_Desc":       "hcpcs_desc",
+        "Brnd_Name":        "brand_name",
+        "Gnrc_Name":        "generic_name",
+        "Tot_Benes":        "total_beneficiaries",
+        "Tot_Clms":         "total_claims",
+        "Tot_Spndng":       "total_spending_usd",
+        "Avg_Spnd_Per_Bene":"avg_cost_per_beneficiary",
+        "Avg_Spnd_Per_Clm": "avg_cost_per_claim",
+    })
+
+    parsed = df["Year"].apply(lambda y: pd.Series(_parse_quarterly_year(y),
+                                                   index=["year", "quarter_label"]))
+    df["year"]          = pd.to_numeric(parsed["year"], errors="coerce").astype("Int64")
+    df["quarter_label"] = parsed["quarter_label"]
+
+    for col in ["total_beneficiaries", "total_claims", "total_spending_usd",
+                "avg_cost_per_beneficiary", "avg_cost_per_claim"]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    if "hcpcs_code" in df.columns:
+        df["hcpcs_code"] = df["hcpcs_code"].astype(str).str.upper().str.strip()
+    for col in ["generic_name", "brand_name"]:
+        if col in df.columns:
+            df[col] = df[col].astype(str).str.title().str.strip()
+
+    df["source"] = "Part_B"
+    return df.drop(columns=["Year"], errors="ignore")
+
+
+def normalise_quarterly_part_d(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalise long-format quarterly Part D data to canonical schema."""
+    df = df.copy()
+    df.columns = [c.strip() for c in df.columns]
+
+    df = df.rename(columns={
+        "Brnd_Name":        "brand_name",
+        "Gnrc_Name":        "generic_name",
+        "Mftr_Name":        "manufacturer",
+        "Tot_Benes":        "total_beneficiaries",
+        "Tot_Clms":         "total_claims",
+        "Tot_Spndng":       "total_spending_usd",
+        "Avg_Spnd_Per_Bene":"avg_cost_per_beneficiary",
+        "Avg_Spnd_Per_Clm": "avg_cost_per_claim",
+    })
+
+    parsed = df["Year"].apply(lambda y: pd.Series(_parse_quarterly_year(y),
+                                                   index=["year", "quarter_label"]))
+    df["year"]          = pd.to_numeric(parsed["year"], errors="coerce").astype("Int64")
+    df["quarter_label"] = parsed["quarter_label"]
+
+    for col in ["total_beneficiaries", "total_claims", "total_spending_usd",
+                "avg_cost_per_beneficiary", "avg_cost_per_claim"]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    for col in ["generic_name", "brand_name"]:
+        if col in df.columns:
+            df[col] = df[col].astype(str).str.title().str.strip()
+
+    df["source"] = "Part_D"
+    return df.drop(columns=["Year"], errors="ignore")
+
+
 def fetch_all_sources() -> dict:
-    """Fetch and normalise all three CMS spending sources. Returns dict of DataFrames."""
+    """
+    Fetch and normalise all CMS spending sources.
+    Annual (2019–2023) + quarterly (2024–2025) for Part B and Part D.
+    Returns dict of DataFrames keyed by source name.
+    """
     results = {}
-    funcs = {
-        "part_b":   (fetch_cms_wide, normalise_part_b),
-        "part_d":   (fetch_cms_wide, normalise_part_d),
-        "medicaid": (fetch_cms_wide, normalise_medicaid),
+    LABELS = {
+        "part_b":           "Medicare Part B (annual 2019–2023)",
+        "part_d":           "Medicare Part D (annual 2019–2023)",
+        "medicaid":         "Medicaid (annual 2019–2023)",
+        "quarterly_part_b": "Medicare Part B (quarterly 2024–2025)",
+        "quarterly_part_d": "Medicare Part D (quarterly 2024)",
+    }
+    NORMALISERS = {
+        "part_b":           normalise_part_b,
+        "part_d":           normalise_part_d,
+        "medicaid":         normalise_medicaid,
+        "quarterly_part_b": normalise_quarterly_part_b,
+        "quarterly_part_d": normalise_quarterly_part_d,
     }
 
-    for src, (fetcher, normaliser) in funcs.items():
-        label = {"part_b": "Medicare Part B", "part_d": "Medicare Part D",
-                 "medicaid": "Medicaid"}[src]
+    for src, label in LABELS.items():
         print(f"\n=== Fetching {label} ===")
         try:
-            wide = fetcher(src)
+            wide = fetch_cms_wide(src)
             if wide.empty:
                 print(f"  WARNING: No data for {src}")
                 continue
-            df = normaliser(wide)
+            df = NORMALISERS[src](wide)
             if not df.empty:
                 years = sorted(df["year"].dropna().unique().tolist())
                 print(f"  {label}: {len(df):,} rows, years: {years}")

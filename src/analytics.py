@@ -88,18 +88,28 @@ def output1_top30(master: pd.DataFrame) -> pd.DataFrame:
 
     latest_yr = int(part_b["year"].dropna().max())
     prev_yr   = latest_yr - 1
-    print(f"  Latest year: {latest_yr}")
+    # Note if 2025 data is present it's Q1-Q2 annualised; flag it
+    is_partial = latest_yr == 2025
+    print(f"  Latest year: {latest_yr}" + (" (H1 annualised)" if is_partial else ""))
 
     curr = part_b[part_b["year"] == latest_yr].copy()
     prev = part_b[part_b["year"] == prev_yr].copy()
 
-    # YoY changes
+    # YoY changes — use beneficiaries as volume proxy when dosage units are missing
     merged = curr.merge(
         prev[["generic_name", "hcpcs_code", "total_beneficiaries",
-              "total_spending_usd", "total_dosage_units"]],
+              "total_spending_usd", "total_dosage_units"]].rename(
+            columns={"total_beneficiaries": "total_beneficiaries_prev"}),
         on=["generic_name", "hcpcs_code"], suffixes=("", "_prev"), how="left"
     )
-    merged["yoy_vol_growth"]   = (merged["total_dosage_units"] / merged["total_dosage_units_prev"] - 1)
+    # Prefer dosage-unit growth; fall back to beneficiary growth
+    has_units = merged["total_dosage_units"].notna() & merged["total_dosage_units_prev"].notna()
+    merged["yoy_vol_growth"] = np.where(
+        has_units,
+        merged["total_dosage_units"] / merged["total_dosage_units_prev"] - 1,
+        merged["total_beneficiaries"] / merged["total_beneficiaries_prev"] - 1
+        if "total_beneficiaries_prev" in merged.columns else np.nan,
+    )
     merged["yoy_spend_growth"] = (merged["total_spending_usd"] / merged["total_spending_usd_prev"] - 1)
 
     top30 = (
@@ -346,37 +356,52 @@ def output4_biosimilar_cases(master: pd.DataFrame) -> dict:
             print(f"  No data for {drug}")
             continue
 
-        # Annual class totals
+        # Annual class totals — use dosage units where available, beneficiaries otherwise
         annual = class_df.groupby(["year", "biosimilar_flag"]).agg(
             total_dosage_units=("total_dosage_units", "sum"),
             total_spending_usd=("total_spending_usd", "sum"),
             total_beneficiaries=("total_beneficiaries", "sum"),
         ).reset_index()
 
+        # Volume metric: dosage units for 2019-2023; beneficiaries for 2024+
+        annual["vol_metric"] = np.where(
+            annual["total_dosage_units"].notna() & (annual["total_dosage_units"] > 0),
+            annual["total_dosage_units"],
+            annual["total_beneficiaries"],
+        )
+        vol_label = "Beneficiaries" if annual["total_dosage_units"].isna().all() else "Dosage Units (M)"
+
         ref_ann = annual[~annual["biosimilar_flag"]].sort_values("year")
         bio_ann = annual[annual["biosimilar_flag"]].sort_values("year")
 
-        # Class total volume
-        class_vol = class_df.groupby("year")["total_dosage_units"].sum().reset_index()
-        class_spend = class_df.groupby("year")["total_spending_usd"].sum().reset_index()
-        class_spend["blended_price"] = (
-            class_df.groupby("year")["total_spending_usd"].sum() /
-            class_df.groupby("year")["total_dosage_units"].sum()
-        ).values if len(class_vol) == len(class_spend) else np.nan
+        # Class total volume — restrict to years with dosage unit data for comparability
+        class_vol_du = class_df.groupby("year")["total_dosage_units"].sum()
+        class_vol_du = class_vol_du[class_vol_du > 0].reset_index()
+        class_bene   = class_df.groupby("year")["total_beneficiaries"].sum().reset_index()
+        class_spend  = class_df.groupby("year")["total_spending_usd"].sum().reset_index()
+
+        if not class_vol_du.empty:
+            spend_for_units = (
+                class_df[class_df["year"].isin(class_vol_du["year"])]
+                .groupby("year")["total_spending_usd"].sum()
+                .reindex(class_vol_du["year"].values)
+                .values
+            )
+            class_vol_du = class_vol_du.copy()
+            class_vol_du["blended_price"] = spend_for_units / class_vol_du["total_dosage_units"].values
 
         # Biosimilar entry year
-        bio_first = bio_ann["year"].min() if not bio_ann.empty else None
-        peak_ref_vol = ref_ann["total_dosage_units"].max() if not ref_ann.empty else 0
-        latest_class_vol = class_vol["total_dosage_units"].iloc[-1] if not class_vol.empty else 0
-        biosim_share_latest = (
-            bio_ann[bio_ann["year"] == bio_ann["year"].max()]["total_dosage_units"].sum() /
-            latest_class_vol * 100
-        ) if not bio_ann.empty and latest_class_vol > 0 else np.nan
+        bio_first    = int(bio_ann["year"].min()) if not bio_ann.empty else None
+        peak_ref_vol = ref_ann[ref_ann["year"].isin(class_vol_du["year"] if not class_vol_du.empty else [])]["vol_metric"].max() if not ref_ann.empty else 0
+        if peak_ref_vol == 0:
+            peak_ref_vol = ref_ann["vol_metric"].max() if not ref_ann.empty else 0
+        latest_class_vol = annual["vol_metric"].groupby(annual["year"]).sum().iloc[-1] if not annual.empty else 0
+        latest_bio_vol   = bio_ann[bio_ann["year"] == bio_ann["year"].max()]["vol_metric"].sum() if not bio_ann.empty else 0
+        biosim_share_latest = (latest_bio_vol / latest_class_vol * 100) if latest_class_vol > 0 else np.nan
 
         # Volume "lost" to biosimilar vs incremental
         if not ref_ann.empty and not bio_ann.empty and bio_first:
-            ref_at_entry = ref_ann[ref_ann["year"] == bio_first]["total_dosage_units"].sum()
-            ref_latest   = ref_ann[ref_ann["year"] == ref_ann["year"].max()]["total_dosage_units"].sum()
+            ref_latest   = ref_ann[ref_ann["year"] == ref_ann["year"].max()]["vol_metric"].sum()
             vol_lost_pct = (peak_ref_vol - ref_latest) / peak_ref_vol * 100 if peak_ref_vol > 0 else np.nan
             incremental  = (latest_class_vol - peak_ref_vol) / peak_ref_vol * 100 if peak_ref_vol > 0 else np.nan
         else:
@@ -395,16 +420,16 @@ def output4_biosimilar_cases(master: pd.DataFrame) -> dict:
 
         show_l = (idx == 0)
 
-        # Stacked bars: reference + biosimilar volumes
+        # Stacked bars: reference + biosimilar volumes (use vol_metric)
         fig.add_trace(go.Bar(
-            x=ref_ann["year"], y=ref_ann["total_dosage_units"] / 1e6,
+            x=ref_ann["year"], y=ref_ann["vol_metric"] / 1e6,
             name="Reference", marker_color="#457b9d",
             showlegend=show_l, legendgroup="ref",
         ), row=row_num, col=col_num, secondary_y=False)
 
         if not bio_ann.empty:
             fig.add_trace(go.Bar(
-                x=bio_ann["year"], y=bio_ann["total_dosage_units"] / 1e6,
+                x=bio_ann["year"], y=bio_ann["vol_metric"] / 1e6,
                 name="Biosimilars", marker_color="#2a9d8f",
                 showlegend=show_l, legendgroup="bio",
             ), row=row_num, col=col_num, secondary_y=False)
@@ -418,10 +443,10 @@ def output4_biosimilar_cases(master: pd.DataFrame) -> dict:
                     annotation_position="top right",
                 )
 
-        # Blended price line
-        if not class_spend.empty and "blended_price" in class_spend.columns:
+        # Blended price line (only where dosage units exist)
+        if not class_vol_du.empty and "blended_price" in class_vol_du.columns:
             fig.add_trace(go.Scatter(
-                x=class_spend["year"], y=class_spend["blended_price"],
+                x=class_vol_du["year"], y=class_vol_du["blended_price"],
                 name="Blended price ($/unit)", line={"color": "#e63946", "dash": "dot"},
                 showlegend=show_l, legendgroup="price",
             ), row=row_num, col=col_num, secondary_y=True)
@@ -463,29 +488,38 @@ def output5_growth(master: pd.DataFrame) -> pd.DataFrame:
     if part_b.empty:
         return pd.DataFrame()
 
-    latest_yr = int(part_b["year"].dropna().max())
-    start_yr  = latest_yr - 3
+    all_years = sorted(part_b["year"].dropna().unique())
+    latest_yr = int(all_years[-1])
+    # For growth analysis use beneficiaries (available for all years including 2024/2025)
+    # Use annual data only: prefer the most recent full-year (2024 Q1-Q4) over partial 2025
+    # Compare latest complete-year vs 3 years prior
+    annual_b = part_b[part_b["quarter_label"].isin(["annual", "Q1-Q4"])
+                      if "quarter_label" in part_b.columns
+                      else pd.Series(True, index=part_b.index)].copy()
+    compare_yr = int(annual_b["year"].dropna().max())
+    start_yr   = compare_yr - 3
+    n_years    = 3
 
-    latest_df = part_b[part_b["year"] == latest_yr].groupby("generic_name").agg(
+    latest_df = annual_b[annual_b["year"] == compare_yr].groupby("generic_name").agg(
         spend_latest=("total_spending_usd", "sum"),
         vol_latest=("total_dosage_units", "sum"),
         benes_latest=("total_beneficiaries", "sum"),
         disease_area=("disease_area", "first"),
     ).reset_index()
 
-    start_df = part_b[part_b["year"] == start_yr].groupby("generic_name").agg(
+    start_df = annual_b[annual_b["year"] == start_yr].groupby("generic_name").agg(
         spend_start=("total_spending_usd", "sum"),
         vol_start=("total_dosage_units", "sum"),
         benes_start=("total_beneficiaries", "sum"),
     ).reset_index()
 
     merged = latest_df.merge(start_df, on="generic_name", how="inner")
+    # Use beneficiaries CAGR as primary volume metric (works for 2024 too)
     merged["vol_cagr"]   = merged.apply(
-        lambda r: _cagr(r["vol_start"], r["vol_latest"], 3), axis=1)
+        lambda r: _cagr(r["benes_start"], r["benes_latest"], n_years), axis=1)
     merged["spend_cagr"] = merged.apply(
-        lambda r: _cagr(r["spend_start"], r["spend_latest"], 3), axis=1)
-    merged["benes_cagr"] = merged.apply(
-        lambda r: _cagr(r["benes_start"], r["benes_latest"], 3), axis=1)
+        lambda r: _cagr(r["spend_start"], r["spend_latest"], n_years), axis=1)
+    merged["benes_cagr"] = merged["vol_cagr"]
 
     # Minimum threshold to filter out tiny drugs
     merged = merged[merged["spend_latest"] > 1e7]  # >$10M spend in latest year
@@ -500,8 +534,8 @@ def output5_growth(master: pd.DataFrame) -> pd.DataFrame:
 
     # Combined chart
     fig = make_subplots(rows=1, cols=2, subplot_titles=(
-        f"Top 10: Volume CAGR ({start_yr}–{latest_yr})",
-        f"Top 10: Spend CAGR ({start_yr}–{latest_yr})",
+        f"Top 10: Beneficiary CAGR ({start_yr}–{compare_yr})",
+        f"Top 10: Spend CAGR ({start_yr}–{compare_yr})",
     ))
 
     fig.add_trace(go.Bar(
@@ -520,7 +554,7 @@ def output5_growth(master: pd.DataFrame) -> pd.DataFrame:
 
     fig.update_layout(
         height=600, showlegend=False,
-        title=f"Fastest-Growing Biologics: {start_yr}–{latest_yr} (Medicare Part B)",
+        title=f"Fastest-Growing Biologics: {start_yr}–{compare_yr} (Medicare Part B)",
         xaxis_title="CAGR (%)", xaxis2_title="CAGR (%)",
     )
     fig.update_xaxes(ticksuffix="%")
@@ -533,7 +567,7 @@ def output5_growth(master: pd.DataFrame) -> pd.DataFrame:
         merged, x="vol_cagr", y="spend_cagr",
         text="generic_name", color="disease_area",
         color_discrete_map=DISEASE_AREA_COLORS,
-        title=f"Volume vs Spend CAGR ({start_yr}–{latest_yr}): Biosimilar Effect",
+        title=f"Volume (Beneficiary) vs Spend CAGR ({start_yr}–{compare_yr}): Biosimilar Effect",
         labels={"vol_cagr": "Volume CAGR", "spend_cagr": "Spend CAGR"},
         size="spend_latest", size_max=50,
     )
@@ -876,7 +910,10 @@ def spend_decomposition(master: pd.DataFrame) -> pd.DataFrame:
     if part_b.empty:
         return pd.DataFrame()
 
-    annual = part_b.groupby("year").agg(
+    # Restrict to rows with dosage unit data (2019-2023 annual) for price decomposition
+    part_b_units = part_b[part_b["total_dosage_units"].notna() & (part_b["total_dosage_units"] > 0)]
+
+    annual = part_b_units.groupby("year").agg(
         total_spending=("total_spending_usd", "sum"),
         total_units=("total_dosage_units", "sum"),
         total_benes=("total_beneficiaries", "sum"),
@@ -891,7 +928,9 @@ def spend_decomposition(master: pd.DataFrame) -> pd.DataFrame:
 
         # Laspeyres decomposition
         delta_spend = curr["total_spending"] - prev["total_spending"]
-        if delta_spend == 0 or prev["total_spending"] == 0:
+        if (delta_spend == 0 or prev["total_spending"] == 0 or
+                np.isnan(curr["implied_avg_price"]) or np.isnan(prev["implied_avg_price"]) or
+                prev["total_units"] == 0):
             continue
 
         price_effect = (curr["implied_avg_price"] - prev["implied_avg_price"]) * prev["total_units"]

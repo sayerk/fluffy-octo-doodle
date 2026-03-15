@@ -1,31 +1,31 @@
-Drug (INN),Brand,Disease Area,Drug Class,Beneficiaries (2023),Total Spend USD (2023),Dosage Units (2023),Cost/Beneficiary,YoY Vol Growth,YoY Spend Growth,Biosimilar Available,Is Biosimilar
-Pembrolizumab,Keytruda,Oncology,IO/Checkpoint,"71,411","$5,433.6M",100720022.0,"$76,089",+6.5%,+10.1%,False,False
-Aflibercept,Eylea,Ophthalmology,Anti-VEGF Ophtho,"339,144","$3,148.3M",3626517.1,"$9,283",-7.8%,-11.1%,False,False
-Denosumab*,Prolia*,Bone,Anti-RANKL,"680,070","$2,190.2M",94727783.6,"$3,221",+1.0%,+9.3%,False,False
-Daratumumab-Hyaluronidase-Fihj,Darzalex Faspro,Oncology,CD38/Myeloma,"22,480","$2,075.9M",43751624.0,"$92,346",+25.5%,+31.7%,False,False
-Nivolumab,Opdivo,Oncology,IO/Checkpoint,"27,383","$1,910.2M",64608748.0,"$69,760",+0.5%,+3.3%,False,False
-Faricimab-Svoa,Vabysmo,Ophthalmology,Anti-VEGF Ophtho,"112,159","$1,296.9M",35624519.5,"$11,563",+681.9%,+663.3%,False,False
-Abatacept*,Orencia*,Autoimmune,Co-stimulation,"32,541",$902.5M,21382189.0,"$27,735",+2.4%,-0.1%,False,False
-Atezolizumab,Tecentriq,Oncology,IO/Checkpoint,"11,799",$755.2M,9439186.0,"$64,007",-4.0%,-2.9%,False,False
-Durvalumab,Imfinzi,Oncology,IO/Checkpoint,"13,192",$738.6M,9514036.0,"$55,987",+28.2%,+31.2%,False,False
-Vedolizumab,Entyvio,Autoimmune,Integrin,"18,640",$727.8M,33580269.0,"$39,043",+7.6%,+8.0%,False,False
-Ocrelizumab,Ocrevus,Neurology,Anti-CD20 MS,"12,154",$697.2M,12001443.0,"$57,362",-0.4%,+0.5%,False,False
-Rituximab,Rituxan,Oncology,CD20/Haem,"23,994",$483.7M,6126555.7,"$20,160",-13.0%,-16.5%,True,False
-Ravulizumab-Cwvz,Ultomiris,,,"1,433",$471.5M,2178325.0,"$329,044",+82.1%,+79.1%,False,False
-Fam-Trastuzumab Deruxtecn-Nxki,Enhertu,Oncology,HER2,"7,105",$464.7M,18239702.0,"$65,411",+74.1%,+80.2%,False,False
-Ipilimumab,Yervoy,Oncology,IO/Checkpoint,"8,052",$459.1M,2820201.0,"$57,018",+0.2%,+3.5%,False,False
-Romosozumab-Aqqg,Evenity (2 Syringes),Bone,Anti-sclerostin,"39,629",$451.2M,45313876.8,"$11,386",+43.5%,+51.7%,False,False
-Luspatercept-Aamt,Reblozyl,Bone,Anti-sclerostin,"4,090",$451.1M,11855983.0,"$110,293",+32.0%,+35.5%,False,False
-Omalizumab,Xolair,Respiratory,Anti-IgE,"17,787",$419.8M,11158845.0,"$23,600",-1.9%,-0.0%,False,False
-Eculizumab,Soliris,,,"1,106",$416.3M,1894083.0,"$376,363",-31.8%,-32.4%,False,False
-Tocilizumab*,Actemra*,Autoimmune,IL-6,"17,757",$416.0M,70950147.5,"$23,425",+19.1%,+20.9%,False,False
-Certolizumab Pegol,Cimzia,Autoimmune,TNF,"24,332",$401.2M,81652709.0,"$16,487",+6.8%,-7.1%,False,False
-Infliximab*,Infliximab*,Autoimmune,TNF,"38,091",$389.7M,11831066.8,"$10,230",-4.1%,-11.3%,False,False
-Ranibizumab,Lucentis,Ophthalmology,Anti-VEGF Ophtho,"71,182",$386.0M,1687121.5,"$5,423",-40.7%,-51.5%,True,False
-Golimumab,Simponi Aria,Autoimmune,TNF,"32,460",$364.7M,27568776.8,"$11,235",+8.5%,-2.5%,False,False
-Tildrakizumab-Asmn,Ilumya,Migraine,Anti-CGRP,"7,596",$344.3M,2505612.0,"$45,326",+34.5%,+36.7%,False,False
-Enfortumab Vedotin-Ejfv,Padcev,,,"3,261",$311.6M,9340444.0,"$95,550",+52.2%,+64.6%,False,False
-Pertuzumab,Perjeta,Oncology,HER2,"6,310",$308.7M,21139991.0,"$48,925",-9.3%,-2.7%,False,False
-Teprotumumab-Trbw,Tepezza,Autoimmune,IL-6,"1,057",$273.5M,864700.0,"$258,757",-11.9%,-11.2%,False,False
-Cemiplimab-Rwlc,Libtayo,Oncology,IO/Checkpoint,"4,463",$270.2M,10205461.0,"$60,540",+35.3%,+32.6%,False,False
-Mepolizumab,Nucala,Respiratory,Anti-IL5,"8,872",$255.1M,8791559.0,"$28,756",+6.9%,+9.5%,False,False
+Drug (INN),Brand,Disease Area,Drug Class,Beneficiaries (2025),Total Spend USD (2025),Dosage Units (2025),Cost/Beneficiary,YoY Vol Growth,YoY Spend Growth,Biosimilar Available,Is Biosimilar
+Pembrolizumab,Keytruda,Oncology,IO/Checkpoint,"109,764","$6,220.9M",,"$56,675",+45.6%,+3.9%,False,False
+Daratumumab-Hyaluronidase-Fihj,Darzalex Faspro,Oncology,CD38/Myeloma,"49,548","$2,953.7M",,"$59,614",+86.8%,+16.7%,False,False
+Denosumab*,Prolia*,Bone,Anti-RANKL,"1,203,510","$2,615.9M",,"$2,174",+71.7%,+7.6%,False,False
+Faricimab-Svoa,Vabysmo,Ophthalmology,Anti-VEGF Ophtho,"346,288","$2,313.3M",,"$6,680",+100.7%,+20.6%,False,False
+Nivolumab,Opdivo,Oncology,IO/Checkpoint,"38,770","$2,013.0M",,"$51,922",+43.8%,+4.1%,False,False
+Aflibercept,Eylea,Ophthalmology,Anti-VEGF Ophtho,"391,140","$1,730.7M",,"$4,425",+33.4%,-26.8%,False,False
+Aflibercept,Eylea Hd,Ophthalmology,Anti-VEGF Ophtho,"148,352","$1,070.1M",,"$7,213",+122.2%,+60.7%,False,False
+Durvalumab,Imfinzi,Oncology,IO/Checkpoint,"23,882","$1,045.2M",,"$43,766",+61.4%,+23.9%,False,False
+Abatacept*,Orencia Clickject*,Autoimmune,Co-stimulation,"59,598",$940.1M,,"$15,775",+79.8%,+1.0%,False,False
+Luspatercept-Aamt,Reblozyl,Bone,Anti-sclerostin,"11,700",$926.1M,,"$79,155",+80.9%,+22.5%,False,False
+Romosozumab-Aqqg,Evenity (2 Syringes),Bone,Anti-sclerostin,"92,160",$816.5M,,"$8,859",+76.7%,+27.7%,False,False
+Vedolizumab,Entyvio,Autoimmune,Integrin,"35,606",$748.4M,,"$21,020",+81.1%,-2.7%,False,False
+Enfortumab Vedotin-Ejfv,Padcev,,,"8,676",$715.1M,,"$82,424",+48.6%,+11.5%,False,False
+Fam-Trastuzumab Deruxtecn-Nxki,Enhertu,Oncology,HER2,"14,368",$704.5M,,"$49,031",+70.8%,+21.1%,False,False
+Ravulizumab-Cwvz,Ultomiris,,,"3,454",$686.1M,,"$198,647",+87.1%,+12.5%,False,False
+Ocrelizumab,Ocrevus,Neurology,Anti-CD20 MS,"19,162",$637.0M,,"$33,244",+62.8%,-4.8%,False,False
+Atezolizumab,Tecentriq,Oncology,IO/Checkpoint,"12,258",$611.9M,,"$49,918",+20.3%,-9.8%,False,False
+Ipilimumab,Yervoy,Oncology,IO/Checkpoint,"10,666",$544.1M,,"$51,013",+25.7%,+6.9%,False,False
+Tocilizumab,Actemra(J3262),Autoimmune,IL-6,"34,822",$466.9M,,"$13,408",+76.6%,+0.8%,False,False
+Tildrakizumab-Asmn,Ilumya,Migraine,Anti-CGRP,"17,484",$436.8M,,"$24,980",+93.2%,+5.6%,False,False
+Vutrisiran Sodium,Amvuttra,Neurology,Anti-CD20 MS,"2,586",$432.5M,,"$167,235",+328.1%,+88.6%,False,False
+Rituximab,Rituxan,Oncology,CD20/Haem,"33,022",$428.1M,,"$12,965",+48.3%,-2.0%,True,False
+Nivolumab-Relatlimab-Rmbw,Opdualag,Oncology,IO/Checkpoint,"3,878",$425.4M,,"$109,694",+53.0%,+17.5%,False,False
+Omalizumab,Xolair,Respiratory,Anti-IgE,"30,930",$414.9M,,"$13,414",+75.7%,-0.0%,False,False
+Cemiplimab-Rwlc,Libtayo,Oncology,IO/Checkpoint,"8,408",$384.3M,,"$45,704",+53.3%,+10.4%,False,False
+Certolizumab Pegol*,Cimzia (2 Pack)*,Autoimmune,TNF,"45,160",$345.0M,,"$7,639",+76.7%,-13.3%,False,False
+Infliximab*,Infliximab*,Autoimmune,TNF,"64,444",$342.7M,,"$5,318",+74.3%,-6.5%,False,False
+Golimumab,Simponi Aria,Autoimmune,TNF,"59,256",$302.4M,,"$5,103",+77.1%,-8.4%,False,False
+Pertuzumab,Perjeta,Oncology,HER2,"7,842",$285.4M,,"$36,397",+36.0%,-3.9%,False,False
+Mepolizumab,Nucala,Respiratory,Anti-IL5,"15,662",$272.0M,,"$17,369",+80.6%,+1.8%,False,False

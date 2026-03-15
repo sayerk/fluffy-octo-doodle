@@ -1,14 +1,14 @@
 # Key Findings: US Biologic Volume & Spend Analysis
 
-## Medicare Part B Biologics — 2023
-- Total spend: $33.42B
-- Total beneficiaries: 2.03M
-- Unique drugs tracked: 125
+## Medicare Part B Biologics — 2025
+- Total spend: $40.60B
+- Total beneficiaries: 3.57M
+- Unique drugs tracked: 143
 
-## CAGR Analysis (2019–2023)
-- Medicare Part B biologic spend CAGR: 9.1% p.a.
-- Medicare Part B biologic beneficiaries CAGR: 4.7% p.a.
-- Implied price CAGR (spend – volume): ~4.4% p.a.
+## CAGR Analysis (2019–2025)
+- Medicare Part B biologic spend CAGR: 9.5% p.a.
+- Medicare Part B biologic beneficiaries CAGR: 13.3% p.a.
+- Implied price CAGR (spend – volume): ~-3.8% p.a.
 
 ## Spend Growth Decomposition (Volume vs Price)
 - Average volume-driven share of annual spend growth: 115%
