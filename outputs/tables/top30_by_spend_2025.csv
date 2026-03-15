@@ -1,0 +1,31 @@
+Drug (ingredient),Brand / biosimilar,Disease area,Annual items,Annual indicative cost (£m),Items YoY %,Cost YoY %,Biosimilar available,Est. patients treated
+adalimumab,Humira/biosimilars,RA / Autoimmune,1808330.48,1060.48,-5.8,16.2,Y,86111
+pembrolizumab,Keytruda,Oncology (IO),5887803.05,549.15,156.3,-26.6,N,42665
+daratumumab,Darzalex,Oncology (other),2147596.5,542.04,33.4,29.6,N,11931
+aflibercept,Eylea,Ophthalmology,62665.54631,497.9,0.3,-7.8,N,174071
+trastuzumab,Herceptin/biosimilars,Oncology (HER2),2078110.88,494.3,-24.2,11.4,Y,20781
+infliximab,Remicade/biosimilars,IBD / Autoimmune,1261751.64,476.13,13.3,13.3,Y,5534
+faricimab,Vabysmo,Ophthalmology,93645.79,404.67,9.0,31.9,N,66890
+ustekinumab,Stelara/biosimilars,Psoriasis / Derm,842343.85,364.23,41.4,20.7,Y,93594
+nivolumab,Opdivo,Oncology (IO),2279899.48,301.2,1.0,17.1,N,7307
+dupilumab,Dupixent,Respiratory / Atopic,795617.16,267.27,28.3,29.1,N,15300
+vedolizumab,Entyvio,IBD / Autoimmune,215803.28,261.77,12.4,6.3,N,3320
+ocrelizumab,Ocrevus,Neurology (MS),491449.95,228.98,23.8,20.5,N,4095
+risankizumab,Skyrizi,Psoriasis / Derm,212360.19,208.39,80.0,81.4,N,53090
+secukinumab,Cosentyx,Psoriasis / Derm,298981.0,179.0,14.6,14.8,N,11499
+ofatumumab,Kesimpta,Neurology (MS),47952.4,177.26,45.2,46.3,N,9590
+atezolizumab,Tecentriq,Oncology (IO),911045.27,149.68,-9.0,5.9,N,2633
+rituximab,MabThera/biosimilars,Oncology (CD20),24373812.15,143.96,13.6,6.2,Y,64142
+benralizumab,Fasenra,Respiratory / Atopic,54915.0,107.36,27.4,27.4,N,6864
+durvalumab,Imfinzi,Oncology (IO),432684.42,106.7,32.2,32.2,N,2219
+ipilimumab,Yervoy,Oncology (IO),284530.6,106.7,15.1,15.1,N,1778
+tocilizumab,RoActemra/biosimilars,RA / Autoimmune,1221803.62,105.04,3.9,15.9,Y,15273
+tezepelumab,Tezspire,Respiratory / Atopic,130437.72,86.39,145.8,145.8,N,5218
+bevacizumab,Avastin/biosimilars,Oncology (other),1767358.47,66.36,98.0,47.5,Y,7069
+guselkumab,Tremfya,Psoriasis / Derm,30907.0,64.34,23.5,14.3,N,4415
+certolizumab pegol,Cimzia,RA / Autoimmune,177144.0,61.94,6.4,4.1,N,6813
+ranibizumab,Lucentis/biosimilars,Ophthalmology,24976.92,57.45,-6.3,-9.5,Y,62442
+bimekizumab,Bimzelx,Psoriasis / Derm,46631.0,56.96,69.3,69.3,N,3587
+natalizumab,Tysabri,Neurology (MS),496144.0,56.78,-3.9,2.5,N,2544
+ixekizumab,Taltz,Psoriasis / Derm,47319.0,53.23,8.9,8.9,N,3640
+golimumab,Simponi,RA / Autoimmune,34213.0,52.21,6.2,6.2,N,526

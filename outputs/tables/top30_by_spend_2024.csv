@@ -1,0 +1,31 @@
+Drug (ingredient),Brand / biosimilar,Disease area,Annual items,Annual indicative cost (£m),Items YoY %,Cost YoY %,Biosimilar available,Est. patients treated
+adalimumab,Humira/biosimilars,RA / Autoimmune,480909.8,245.62,,,Y,18497
+aflibercept,Eylea,Ophthalmology,15622811.0,133.2,,,N,1952851
+pembrolizumab,Keytruda,Oncology (IO),1382312.5,132.63,,,N,81312
+daratumumab,Darzalex,Oncology (other),463591.67,119.97,,,N,19316
+trastuzumab,Herceptin/biosimilars,Oncology (HER2),459284.55,116.72,,,Y,27017
+infliximab,Remicade/biosimilars,IBD / Autoimmune,296373.96,111.77,,,Y,49396
+faricimab,Vabysmo,Ophthalmology,24809.9,88.59,,,N,4135
+ustekinumab,Stelara/biosimilars,Psoriasis / Derm,112578.0,76.39,,,Y,18763
+nivolumab,Opdivo,Oncology (IO),599216.26,70.46,,,N,35248
+vedolizumab,Entyvio,IBD / Autoimmune,52287.3,65.06,,,N,6536
+dupilumab,Dupixent,Respiratory / Atopic,174130.42,58.34,,,N,6697
+ocrelizumab,Ocrevus,Neurology (MS),107468.0,51.3,,,N,53734
+secukinumab,Cosentyx,Psoriasis / Derm,70396.0,42.12,,,N,5415
+risankizumab,Skyrizi,Psoriasis / Derm,42250.96,38.84,,,N,10563
+atezolizumab,Tecentriq,Oncology (IO),241161.04,36.85,,,N,14186
+rituximab,MabThera/biosimilars,Oncology (CD20),5514625.53,35.13,,,Y,689328
+ofatumumab,Kesimpta,Neurology (MS),9315.8,34.33,,,N,717
+tocilizumab,RoActemra/biosimilars,RA / Autoimmune,310386.3,25.11,,,Y,23876
+benralizumab,Fasenra,Respiratory / Atopic,12594.0,24.62,,,N,1574
+durvalumab,Imfinzi,Oncology (IO),95281.78,23.5,,,N,11910
+ipilimumab,Yervoy,Oncology (IO),57648.6,21.62,,,N,14412
+guselkumab,Tremfya,Psoriasis / Derm,7190.0,16.18,,,N,1198
+certolizumab pegol,Cimzia,RA / Autoimmune,42715.0,15.27,,,N,2513
+ranibizumab,Lucentis/biosimilars,Ophthalmology,6486.52,15.13,,,Y,811
+natalizumab,Tysabri,Neurology (MS),135339.0,14.59,,,N,10411
+tezepelumab,Tezspire,Respiratory / Atopic,21307.96,14.11,,,N,1776
+bevacizumab,Avastin/biosimilars,Oncology (other),275325.5,13.89,,,Y,16196
+ixekizumab,Taltz,Psoriasis / Derm,11908.0,13.4,,,N,916
+omalizumab,Xolair/biosimilars,Respiratory / Atopic,52238.5,13.38,,,Y,3073
+mepolizumab,Nucala,Respiratory / Atopic,14493.4,12.17,,,N,1208

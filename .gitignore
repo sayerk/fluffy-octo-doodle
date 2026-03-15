@@ -1,0 +1,12 @@
+# Raw data (large files — re-downloadable via download_data.py)
+data/raw/
+data/scmd_combined.parquet
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Processed outputs (regeneratable — not committed to keep repo lean)
+# Comment out the lines below if you want to commit the generated outputs
+outputs/processed/
