@@ -2,7 +2,9 @@
 Main pipeline: fetch CMS data → build master dataset → run all analytics → export.
 
 Usage:
-    python src/run_pipeline.py [--no-fetch]   # --no-fetch: use cached data only
+    python src/run_pipeline.py [--no-fetch]          # --no-fetch: use cached CMS data only
+    python src/run_pipeline.py [--no-fetch-cmc]      # skip FDA CMC fetching (use cache)
+    python src/run_pipeline.py [--skip-cmc]          # skip CMC analysis entirely
 """
 
 import sys
@@ -88,8 +90,34 @@ def run(no_fetch: bool = False):
     mfg   = manufacturing_volume(master)
     decom = spend_decomposition(master)
 
-    # ── Step 4: Key findings summary ──────────────────────────────────────────
-    print("\n[Step 4] Generating key findings …")
+    # ── Step 4: CMC Filing Analysis ───────────────────────────────────────────
+    if not getattr(run, '_skip_cmc', False):
+        print("\n[Step 4] FDA CMC Filing Analysis …")
+        try:
+            from fda_cmc_fetcher import fetch_cmc_filings
+            from cmc_analytics import run_cmc_analytics
+            from drug_reference import DRUG_REFERENCE
+
+            cmc_cache = PROC_DIR / "cmc_filings.parquet"
+            no_fetch_cmc = getattr(run, '_no_fetch_cmc', False)
+            df_cmc = fetch_cmc_filings(
+                drug_reference=DRUG_REFERENCE,
+                cache_path=cmc_cache if no_fetch_cmc else None,
+            )
+            if df_cmc.empty:
+                print("  WARNING: No CMC data returned — skipping CMC analytics")
+            else:
+                # Always persist the cache for future --no-fetch-cmc runs
+                if not no_fetch_cmc:
+                    df_cmc.to_parquet(cmc_cache, index=False)
+                run_cmc_analytics(df_cmc, master=master)
+        except Exception as e:
+            print(f"  WARNING: CMC analysis failed ({e}). Continuing …")
+    else:
+        print("\n[Step 4] CMC Filing Analysis skipped (--skip-cmc)")
+
+    # ── Step 5: Key findings summary ──────────────────────────────────────────
+    print("\n[Step 5] Generating key findings …")
     _key_findings(master, out5, decom, mfg)
 
     elapsed = time.time() - t0
@@ -196,6 +224,13 @@ def _key_findings(master, growth_df, decomp_df, mfg_df):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="US Biologic Volume & Spend Analysis")
     parser.add_argument("--no-fetch", action="store_true",
-                        help="Use cached data only, skip API calls")
+                        help="Use cached CMS data only, skip CMS API calls")
+    parser.add_argument("--no-fetch-cmc", action="store_true",
+                        help="Use cached FDA CMC data only (data/processed/cmc_filings.parquet)")
+    parser.add_argument("--skip-cmc", action="store_true",
+                        help="Skip FDA CMC filing analysis entirely")
     args = parser.parse_args()
+
+    run._skip_cmc      = args.skip_cmc
+    run._no_fetch_cmc  = args.no_fetch_cmc
     run(no_fetch=args.no_fetch)

@@ -1,0 +1,26 @@
+generic_name,drug_class,total_cmc_filings,first_filing_year,last_filing_year,approved_count,approval_rate
+adalimumab,Anti-TNF,5,2014,2017,5,100.0
+denosumab,RANK-L,4,2011,2011,4,100.0
+etanercept,Anti-TNF,3,2015,2020,3,100.0
+ranibizumab,Anti-VEGF/Ophtho,3,2016,2018,3,100.0
+certolizumab pegol,Other,2,2018,2018,2,100.0
+omalizumab,IgE,2,2021,2023,2,100.0
+adalimumab-atto,Other,1,2023,2023,1,100.0
+bevacizumab,Anti-VEGF/Onco,1,2019,2019,1,100.0
+alirocumab,PCSK9,1,2017,2017,1,100.0
+aflibercept,Anti-VEGF/Ophtho,1,2016,2016,1,100.0
+brolucizumab,Other,1,2022,2022,1,100.0
+brentuximab vedotin,Other,1,2023,2023,1,100.0
+durvalumab,IO/Checkpoint,1,2019,2019,1,100.0
+abatacept,Other,1,2011,2011,1,100.0
+adalimumab-adaz,Other,1,2022,2022,1,100.0
+evolocumab,PCSK9,1,2020,2020,1,100.0
+erenumab,CGRP-R,1,2022,2022,1,100.0
+infliximab-abda,Other,1,2022,2022,1,100.0
+faricizumab,Other,1,2024,2024,1,100.0
+ixekizumab,IL-17A,1,2023,2023,0,0.0
+mepolizumab,IL-5,1,2022,2022,1,100.0
+pembrolizumab,IO/Checkpoint,1,2021,2021,1,100.0
+infliximab,Anti-TNF,1,2011,2011,1,100.0
+polatuzumab vedotin,Other,1,2020,2020,1,100.0
+secukinumab,IL-17A,1,2023,2023,1,100.0
